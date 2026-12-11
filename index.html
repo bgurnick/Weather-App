@@ -52,7 +52,8 @@ body[data-th=pixel]{--font:"Press Start 2P",ui-monospace,monospace;--fontd:var(-
 
 /* ---------- shell ---------- */
 #sky{position:fixed;inset:0;background:var(--bg);transition:background .8s}
-#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#fx{position:fixed;top:0;left:0;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
+#sky,#pages,#sheet{bottom:calc(-1*var(--gap,0px))!important}#bar{bottom:calc(-1*var(--gap,0px))!important}
 body[data-th=retro] #sky::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
 body[data-th=pixel] #sky{background:linear-gradient(#3f73d8 0 60%,#5b8ce6 60% 75%,#79a6f0 75%)}
 #pages{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -646,8 +647,8 @@ const W_=k=>S.units.w==='mph'?k/1.609:S.units.w==='ms'?k/3.6:k;
 const SKY={clear:['#2a74d0','#78b6ee','#0a1430','#283a66'],pcloudy:['#3b7cc4','#8cb4dd','#121c34','#34405e'],cloudy:['#5f7389','#98a9bb','#1b222d','#3a4452'],fog:['#8a96a3','#bec7d0','#262b33','#454c57'],drizzle:['#52637a','#8696a8','#151b25','#2f3844'],rain:['#46566b','#76869a','#121821','#2a333f'],heavyrain:['#3a4757','#647487','#0f141b','#252d38'],snow:['#8b9bae','#c6d1dc','#2a3442','#4b586a'],sleet:['#6f7f92','#a4b2c1','#1f2731','#3c4654'],storm:['#2c3240','#525a6b','#0d1017','#272c38'],wind:['#4f8ac4','#9cc2e4','#141c30','#36425f']};
 let fxKey='',parts=[],raf=0,flash=0;
 function paintSky(){const c=pages[cur],n=c&&D[pkey(c)]?.n;const k=n?.cur.key||'clear',day=n?n.cur.day!==false:true;
- if(S.theme==='classic'){const s=SKY[k]||SKY.clear;$('#sky').style.background=day?`linear-gradient(180deg,${s[0]} 0%,${s[1]} 100%)`:`linear-gradient(180deg,${s[2]} 0%,${s[3]} 100%)`;document.querySelector('meta[name=theme-color]').content=day?s[0]:s[2]}
- else $('#sky').style.background='';
+ if(S.theme==='classic'){const s=SKY[k]||SKY.clear;$('#sky').style.background=day?`linear-gradient(180deg,${s[0]} 0%,${s[1]} 100%)`:`linear-gradient(180deg,${s[2]} 0%,${s[3]} 100%)`;document.querySelector('meta[name=theme-color]').content=day?s[0]:s[2];document.body.style.background=day?s[1]:s[3]}
+ else{$('#sky').style.background='';document.body.style.background=''}
  startFx(['classic','neon'].includes(S.theme)?k+(day?'d':'n'):'')}
 function startFx(key){if(key===fxKey)return;fxKey=key;cancelAnimationFrame(raf);const cv=$('#fx'),g=cv.getContext('2d');
  const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();onresize=()=>{size()};
@@ -770,6 +771,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetName)closeSheet();if(!sheetName&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const el=$('#pages');const i=Math.max(0,Math.min(pages.length-1,cur+(e.key==='ArrowRight'?1:-1)));el.scrollTo({left:i*el.clientWidth,behavior:'smooth'})}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pages[cur]){ensure(cur);if(S.useLoc)locate()}});
 
+/* iOS home-screen apps can report a viewport shorter than the screen, leaving a strip at the bottom; stretch fixed layers over it */
+function fixGap(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;const portrait=innerHeight>=innerWidth;
+ const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);let g=sa?Math.round(full-innerHeight):0;if(g<0||g>140)g=0;
+ document.documentElement.style.setProperty('--gap',g+'px')}
+fixGap();addEventListener('resize',()=>setTimeout(fixGap,50));addEventListener('orientationchange',()=>setTimeout(fixGap,300));
 /* ================= start ================= */
 render();
 if(S.useLoc)locate();else if(!S.cities.length&&!REAL){locate()}
