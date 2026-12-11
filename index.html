@@ -20,7 +20,8 @@
    COLOUR set per theme through tokens; Classic follows the sky
    TYPE system SF for Classic, each theme brings its own face; LAYOUT one column, swipe between cities */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;overflow:hidden;overscroll-behavior:none}
+html{height:calc(100% + var(--gap,0px))}html.gap{overflow:visible}body{height:100%;position:relative}
 body{font:16px/1.4 var(--font);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 input{font:inherit;font-size:16px;color:inherit}
@@ -51,17 +52,16 @@ body[data-th=pixel]{--font:"Press Start 2P",ui-monospace,monospace;--fontd:var(-
  --sun:#ffd84a;--moon:#fff;--cloud:#fff;--cloud2:#a9b8ff;--drop:#5ad1ff;--snow:#fff;--bolt:#ffd84a}
 
 /* ---------- shell ---------- */
-#sky{position:fixed;inset:0;background:var(--bg);transition:background .8s}
-#fx{position:fixed;top:0;left:0;width:100%;height:calc(100% + var(--gap,0px));pointer-events:none}
-#sky,#pages,#sheet{bottom:calc(-1*var(--gap,0px))!important}#bar{bottom:calc(-1*var(--gap,0px))!important}
+#sky{position:absolute;inset:0;background:var(--bg);transition:background .8s}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 body[data-th=retro] #sky::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px)}
 body[data-th=pixel] #sky{background:linear-gradient(#3f73d8 0 60%,#5b8ce6 60% 75%,#79a6f0 75%)}
-#pages{position:fixed;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
+#pages{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}
 #pages::-webkit-scrollbar{display:none}
 .page{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:calc(env(safe-area-inset-top) + 34px) 16px calc(env(safe-area-inset-bottom) + 90px);-webkit-overflow-scrolling:touch;scrollbar-width:none}
 .page::-webkit-scrollbar{display:none}
 .wrap{max-width:560px;margin:0 auto}
-#banner{position:fixed;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);z-index:5;font:600 12px/1 -apple-system,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:7px 12px;border-radius:99px;white-space:nowrap;display:none}
+#banner{position:absolute;top:calc(env(safe-area-inset-top) + 4px);left:50%;transform:translateX(-50%);z-index:5;font:600 12px/1 -apple-system,sans-serif;background:rgba(0,0,0,.55);color:#fff;padding:7px 12px;border-radius:99px;white-space:nowrap;display:none}
 
 /* hero */
 .hero{text-align:center;margin-bottom:26px;text-shadow:var(--glow)}
@@ -127,7 +127,7 @@ body[data-th=stats] .bar,body[data-th=mono] .bar,body[data-th=almanac] .bar{back
 .tbl .ic{width:20px;height:20px;vertical-align:middle}
 
 /* bottom bar */
-#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:8px 18px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);border-top:1px solid var(--cardb);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+#bar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;padding:8px 18px calc(env(safe-area-inset-bottom) + 6px);background:var(--card);border-top:1px solid var(--cardb);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 body[data-th=classic] #bar{background:rgba(10,20,40,.28)}
 #bar>button{width:44px;height:44px;display:grid;place-items:center}
 #bar svg{width:24px;height:24px}
@@ -137,7 +137,7 @@ body[data-th=classic] #bar{background:rgba(10,20,40,.28)}
 #dots svg{width:9px;height:9px;opacity:.35}#dots svg.on{opacity:1}
 
 /* sheets */
-#sheet{position:fixed;inset:0;z-index:10;background:var(--sheet);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;visibility:hidden}
+#sheet{position:absolute;inset:0;z-index:10;background:var(--sheet);transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;visibility:hidden}
 #sheet.open{transform:none;visibility:visible}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px}
 .sh h2{margin:0;font:600 26px/1.2 var(--fontd)}
@@ -651,7 +651,7 @@ function paintSky(){const c=pages[cur],n=c&&D[pkey(c)]?.n;const k=n?.cur.key||'c
  else{$('#sky').style.background='';document.body.style.background=''}
  startFx(['classic','neon'].includes(S.theme)?k+(day?'d':'n'):'')}
 function startFx(key){if(key===fxKey)return;fxKey=key;cancelAnimationFrame(raf);const cv=$('#fx'),g=cv.getContext('2d');
- const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{cv.width=innerWidth*dpr;cv.height=innerHeight*dpr};size();onresize=()=>{size()};
+ const dpr=Math.min(2,devicePixelRatio||1);const size=()=>{cv.width=cv.clientWidth*dpr;cv.height=cv.clientHeight*dpr};size();onresize=()=>{size()};
  g.clearRect(0,0,cv.width,cv.height);if(!key||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const kind=/rain|drizzle|storm/.test(key)?'rain':/snow|sleet/.test(key)?'snow':/clearn|pcloudyn/.test(key)?'stars':/cloudy|fog/.test(key)?'clouds':'';
  const N=kind==='rain'?(/heavy|storm/.test(key)?160:/drizzle/.test(key)?60:110):kind==='snow'?90:kind==='stars'?90:kind==='clouds'?6:0;
@@ -706,7 +706,7 @@ const SHEETS={
   <p class="gl">Free API keys</p><div class="grp">${Object.entries(KEYS).map(([k,v])=>`<div class="keyrow"><div class="top"><strong>${v.n}</strong><a href="${v.url}" target="_blank" rel="noopener">Get a free key ↗</a></div><input class="fld" data-key="${k}" value="${esc(S.keys[k]||'')}" placeholder="Paste key" autocomplete="off" autocapitalize="off" spellcheck="false">${S.keys[k]?'<span class="ok">✓ Saved</span>':''}<p>${v.how}</p></div>`).join('')}</div>
   <p class="muted">Keys stay on this phone only. Open-Meteo and the National Weather Service need no key.</p>
   <p class="gl">Data</p><div class="grp"><button class="row" data-act="clearcache"><span class="grow">Refresh all data<small>Clears saved forecasts</small></span></button></div>
-  <p class="muted">Forecasts: Open-Meteo.com (CC BY 4.0), National Weather Service, OpenWeatherMap, WeatherAPI.com, Tomorrow.io, Visual Crossing, Pirate Weather. Air quality from Open-Meteo. City search by Open-Meteo, place names by BigDataCloud.</p>`)},
+  <p class="muted">Forecasts: Open-Meteo.com (CC BY 4.0), National Weather Service, OpenWeatherMap, WeatherAPI.com, Tomorrow.io, Visual Crossing, Pirate Weather. Air quality from Open-Meteo. City search by Open-Meteo, place names by BigDataCloud.</p><p class="muted">v3 · ${gapInfo}</p>`)},
  compare(){const c=pages[cur];return sh('Compare',`<p class="muted" style="margin-top:0">${c?esc(c.name)+' · every source you can use':'Add a city first'}</p><div id="cmp"><p><span class="spin"></span> Loading sources…</p></div>`)}};
 async function runCompare(){const c=pages[cur];if(!c)return;const list=SRC.filter(s=>srcAvail(s)&&!(s.us&&!isUS(c)));const tok={};cmpState=tok;
  const res=await Promise.all(list.map(async s=>{try{return{s,n:await load(c,s.id)}}catch(e){return{s,err:e.message}}}));
@@ -772,10 +772,16 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheetName)closeShee
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pages[cur]){ensure(cur);if(S.useLoc)locate()}});
 
 /* iOS home-screen apps can report a viewport shorter than the screen, leaving a strip at the bottom; stretch fixed layers over it */
-function fixGap(){const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;const portrait=innerHeight>=innerWidth;
- const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);let g=sa?Math.round(full-innerHeight):0;if(g<0||g>140)g=0;
- document.documentElement.style.setProperty('--gap',g+'px')}
+let gapInfo='';
+function fixGap(){const de=document.documentElement;de.style.setProperty('--gap','0px');de.classList.remove('gap');
+ const sa=navigator.standalone||matchMedia('(display-mode: standalone)').matches;const portrait=innerHeight>=innerWidth;
+ const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
+ const pr=document.createElement('div');pr.style.cssText='position:absolute;top:0;left:0;width:1px;height:100vh;visibility:hidden';document.body.appendChild(pr);const vh=pr.offsetHeight;pr.remove();
+ const view=de.clientHeight;let g=sa?Math.round(Math.max(full-view,vh-view)):0;if(g<8||g>140)g=0;
+ gapInfo=`screen ${full} · view ${view} · inner ${innerHeight} · vh ${vh} · gap ${g} · ${sa?'app':'browser'}`;
+ if(g){de.style.setProperty('--gap',g+'px');de.classList.add('gap');scrollTo(0,0)}}
 fixGap();addEventListener('resize',()=>setTimeout(fixGap,50));addEventListener('orientationchange',()=>setTimeout(fixGap,300));
+addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});
 /* ================= start ================= */
 render();
 if(S.useLoc)locate();else if(!S.cities.length&&!REAL){locate()}
