@@ -683,7 +683,7 @@ function locate(force){if(!S.useLoc||!navigator.geolocation)return;
  {timeout:12000,maximumAge:10*60e3})}
 
 /* ================= sheets ================= */
-function openSheet(name,arg){sheetName=name;const sh=$('#sheet');sh.innerHTML=SHEETS[name](arg);sh.classList.add('open');sh.scrollTop=0;
+function openSheet(name,arg){if(name==='settings')fixGap();sheetName=name;const sh=$('#sheet');sh.innerHTML=SHEETS[name](arg);sh.classList.add('open');sh.scrollTop=0;
  if(name==='compare')runCompare();if(name==='cities')cityCards()}
 function closeSheet(){$('#sheet').classList.remove('open');sheetName=null;cmpState=null;editCities=false}
 const sh=(title,body,right='<button class="done" data-act="close">Done</button>')=>`<div class="sh"><h2>${title}</h2>${right}</div><div class="sb">${body}</div>`;
@@ -706,7 +706,7 @@ const SHEETS={
   <p class="gl">Free API keys</p><div class="grp">${Object.entries(KEYS).map(([k,v])=>`<div class="keyrow"><div class="top"><strong>${v.n}</strong><a href="${v.url}" target="_blank" rel="noopener">Get a free key ↗</a></div><input class="fld" data-key="${k}" value="${esc(S.keys[k]||'')}" placeholder="Paste key" autocomplete="off" autocapitalize="off" spellcheck="false">${S.keys[k]?'<span class="ok">✓ Saved</span>':''}<p>${v.how}</p></div>`).join('')}</div>
   <p class="muted">Keys stay on this phone only. Open-Meteo and the National Weather Service need no key.</p>
   <p class="gl">Data</p><div class="grp"><button class="row" data-act="clearcache"><span class="grow">Refresh all data<small>Clears saved forecasts</small></span></button></div>
-  <p class="muted">Forecasts: Open-Meteo.com (CC BY 4.0), National Weather Service, OpenWeatherMap, WeatherAPI.com, Tomorrow.io, Visual Crossing, Pirate Weather. Air quality from Open-Meteo. City search by Open-Meteo, place names by BigDataCloud.</p><p class="muted">v4 · ${gapInfo}</p>`)},
+  <p class="muted">Forecasts: Open-Meteo.com (CC BY 4.0), National Weather Service, OpenWeatherMap, WeatherAPI.com, Tomorrow.io, Visual Crossing, Pirate Weather. Air quality from Open-Meteo. City search by Open-Meteo, place names by BigDataCloud.</p><p class="muted">v5 · ${gapInfo}</p>`)},
  compare(){const c=pages[cur];return sh('Compare',`<p class="muted" style="margin-top:0">${c?esc(c.name)+' · every source you can use':'Add a city first'}</p><div id="cmp"><p><span class="spin"></span> Loading sources…</p></div>`)}};
 async function runCompare(){const c=pages[cur];if(!c)return;const list=SRC.filter(s=>srcAvail(s)&&!(s.us&&!isUS(c)));const tok={};cmpState=tok;
  const res=await Promise.all(list.map(async s=>{try{return{s,n:await load(c,s.id)}}catch(e){return{s,err:e.message}}}));
@@ -778,9 +778,9 @@ function fixGap(){const de=document.documentElement;de.style.setProperty('--gap'
  const full=portrait?Math.max(screen.width,screen.height):Math.min(screen.width,screen.height);
  const pr=document.createElement('div');pr.style.cssText='position:absolute;top:0;left:0;width:1px;height:100vh;visibility:hidden';document.body.appendChild(pr);const vh=pr.offsetHeight;pr.remove();
  const view=Math.round(de.getBoundingClientRect().height);let g=sa?Math.round(Math.max(full-view,vh-view)):0;if(g<8||g>140)g=0;
- gapInfo=`screen ${full} · view ${view} · inner ${innerHeight} · vh ${vh} · gap ${g} · ${sa?'app':'browser'}`;
+ gapInfo=`screen ${full} · view ${view} · inner ${innerHeight} · vh ${vh} · vv ${Math.round(visualViewport?.height||0)} · bar ${Math.round($('#bar').getBoundingClientRect().bottom)} · gap ${g} · ${sa?'app':'browser'}`;if(!fixGap.first)fixGap.first=`${view}/${innerHeight}`;gapInfo+=` · at launch ${fixGap.first}`;
  if(g){de.style.setProperty('--gap',g+'px');de.classList.add('gap');scrollTo(0,0)}}
-fixGap();addEventListener('resize',()=>setTimeout(fixGap,50));addEventListener('orientationchange',()=>setTimeout(fixGap,300));
+fixGap();[300,1000,2500,6000].forEach(t=>setTimeout(fixGap,t));document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fixGap,300)});addEventListener('resize',()=>setTimeout(fixGap,50));addEventListener('orientationchange',()=>setTimeout(fixGap,300));
 addEventListener('scroll',()=>{if(scrollY)scrollTo(0,0)});
 /* ================= start ================= */
 render();
